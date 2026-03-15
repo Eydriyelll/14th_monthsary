@@ -28,6 +28,7 @@ html, body {
   overflow: hidden;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* =============================================
@@ -40,7 +41,10 @@ html, body {
   animation: fadeIn 0.55s cubic-bezier(.4,0,.2,1);
   overflow: hidden;
 }
-.page.active { display: flex; }
+.page.active {
+  display: flex;
+  -webkit-overflow-scrolling: touch;
+}
 
 @keyframes fadeIn {
   from { opacity:0; transform:scale(.97) translateY(5px); }
@@ -317,7 +321,10 @@ html, body {
   background:linear-gradient(155deg,#ffccd8 0%,#ffadc2 55%,#ff8faa 100%);
   display:flex; flex-direction:column;
   padding:clamp(16px,3vw,30px) clamp(14px,2.5vw,26px);
-  overflow-y:auto; gap:clamp(8px,1.5vh,11px); position:relative;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  gap:clamp(8px,1.5vh,11px); position:relative;
 }
 .p5-right::before {
   content:''; position:absolute; inset:0;
@@ -420,13 +427,15 @@ html, body {
    ALL pages flip to single-column stacked
    ============================================= */
 @media (max-width: 600px) {
-  body { overflow: hidden; }
+  body { overflow: hidden; touch-action: pan-y; }
 
   /* Pages that were row → now column */
   #page1, #page3, #page4, #page5, #page6 {
     flex-direction: column;
     overflow-y: auto;
     overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
     height: 100vh;
     scroll-snap-type: none;
   }
@@ -499,6 +508,8 @@ html, body {
     flex: 1;
     min-height: 0;
     padding: 14px 16px 60px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   .letter-body { font-size: clamp(1rem, 3.8vw, 1.15rem) !important; line-height: 1.95 !important; }
 
@@ -548,7 +559,7 @@ html, body {
    LANDSCAPE PHONES (short viewport, wide)
    ============================================= */
 @media (max-height: 500px) and (orientation: landscape) {
-  #page1, #page3, #page5, #page6 { flex-direction: row; overflow: hidden; }
+  #page1, #page3, #page5, #page6 { flex-direction: row; overflow: hidden; -webkit-overflow-scrolling: touch; }
   .p1-left, .p1-right,
   .p3-left, .p3-right,
   .p5-left, .p5-right,
@@ -1055,10 +1066,13 @@ html, body {
 
   function goTo(id) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    // scroll top for mobile stacked pages
     const el = document.getElementById(id);
+    el.classList.add('active');
+    // reset scroll position on every page switch
     el.scrollTop = 0;
+    // also reset scroll inside the letter panel
+    const p5r = el.querySelector('.p5-right');
+    if (p5r) p5r.scrollTop = 0;
     if (id === 'page2') spawnSparkles('sp1');
     if (id === 'page7') spawnSparkles('sp2');
   }
